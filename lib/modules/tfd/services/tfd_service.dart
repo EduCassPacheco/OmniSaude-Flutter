@@ -1,19 +1,27 @@
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../models/tfd_option_model.dart';
-import '../models/tfd_menu_item_model.dart';
 import '../models/tfd_fila_item_model.dart';
+import '../models/tfd_agenda_form_data_model.dart';
+import '../models/tfd_agenda_item_model.dart';
+import '../models/tfd_menu_item_model.dart';
+import '../models/tfd_option_model.dart';
 import '../models/tfd_simple_option_model.dart';
+import '../../../shared/services/api_service.dart';
 
 class TfdService {
   final Dio dio;
 
-  TfdService(this.dio);
+  TfdService([Dio? client]) : dio = client ?? ApiService.instance.client;
 
   Future<String?> _getToken() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString('token');
+  }
+
+  Future<String?> _getEstabelecimentoCnes() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('tfd_estabelecimento_cnes');
   }
 
   Future<void> _setAuthHeader() async {
@@ -33,7 +41,7 @@ class TfdService {
     await _setAuthHeader();
 
     final response = await dio.get(
-      'http://192.168.0.12:3000/modules/tfd/context',
+      '/modules/tfd/context',
       queryParameters: {
         if (estabelecimentoCnes != null)
           'estabelecimentoCnes': estabelecimentoCnes,
@@ -66,7 +74,7 @@ class TfdService {
     await _setAuthHeader();
 
     final response = await dio.get(
-      'http://192.168.0.12:3000/modules/tfd/locais/$estabelecimentoCnes',
+      '/modules/tfd/locais/$estabelecimentoCnes',
     );
 
     return (response.data['data'] as List)
@@ -78,7 +86,7 @@ class TfdService {
     await _setAuthHeader();
 
     final response = await dio.get(
-      'http://192.168.0.12:3000/modules/tfd/setores/$localTrabalhoId',
+      '/modules/tfd/setores/$localTrabalhoId',
     );
 
     return (response.data['data'] as List)
@@ -94,7 +102,7 @@ class TfdService {
     await _setAuthHeader();
 
     final response = await dio.post(
-      'http://192.168.0.12:3000/modules/tfd/context',
+      '/modules/tfd/context',
       data: {
         'estabelecimentoCnes': estabelecimentoCnes,
         'localTrabalhoId': localTrabalhoId,
@@ -115,7 +123,7 @@ class TfdService {
   Future<List<TfdMenuItemModel>> getMenu() async {
     await _setAuthHeader();
 
-    final response = await dio.get('http://192.168.0.12:3000/modules/tfd/menu');
+    final response = await dio.get('/modules/tfd/menu');
 
     final items = response.data['data']['items'] as List;
 
@@ -125,15 +133,14 @@ class TfdService {
   Future<List<TfdFilaItemModel>> getFila({String busca = ''}) async {
     await _setAuthHeader();
 
-    final prefs = await SharedPreferences.getInstance();
-    final estabelecimentoCnes = prefs.getString('tfd_estabelecimento_cnes');
+    final estabelecimentoCnes = await _getEstabelecimentoCnes();
 
     if (estabelecimentoCnes == null || estabelecimentoCnes.isEmpty) {
       throw Exception('Estabelecimento do TFD não encontrado');
     }
 
     final response = await dio.get(
-      'http://192.168.0.12:3000/modules/tfd/fila',
+      '/modules/tfd/fila',
       queryParameters: {
         'estabelecimentoCnes': estabelecimentoCnes,
         'busca': busca,
@@ -149,7 +156,7 @@ class TfdService {
     await _setAuthHeader();
 
     final response = await dio.get(
-      'http://192.168.0.12:3000/modules/tfd/fila/$id',
+      '/modules/tfd/fila/$id',
     );
 
     return Map<String, dynamic>.from(response.data['data']);
@@ -159,7 +166,7 @@ class TfdService {
     await _setAuthHeader();
 
     final response = await dio.get(
-      'http://192.168.0.12:3000/modules/tfd/fila/by-doc/$doc',
+      '/modules/tfd/fila/by-doc/$doc',
     );
 
     return Map<String, dynamic>.from(response.data['data'] ?? {});
@@ -180,7 +187,7 @@ class TfdService {
     await _setAuthHeader();
 
     final response = await dio.get(
-      'http://192.168.0.12:3000/modules/tfd/fila/form-data',
+      '/modules/tfd/fila/form-data',
     );
 
     final data = Map<String, dynamic>.from(response.data['data'] ?? {});
@@ -207,15 +214,14 @@ class TfdService {
   }) async {
     await _setAuthHeader();
 
-    final prefs = await SharedPreferences.getInstance();
-    final estabelecimentoCnes = prefs.getString('tfd_estabelecimento_cnes');
+    final estabelecimentoCnes = await _getEstabelecimentoCnes();
 
     if (estabelecimentoCnes == null || estabelecimentoCnes.isEmpty) {
       throw Exception('Estabelecimento do TFD não encontrado');
     }
 
     final response = await dio.post(
-      'http://192.168.0.12:3000/modules/tfd/fila',
+      '/modules/tfd/fila',
       data: {
         'estabelecimentoCnes': estabelecimentoCnes,
         'cidadao': cidadao,
@@ -236,7 +242,7 @@ class TfdService {
       throw Exception(data);
     }
 
-    throw Exception('Resposta inválida do servidor');
+    throw Exception('Resposta invalida do servidor');
   }
 
   Future<void> updateFilaComCidadao({
@@ -246,15 +252,14 @@ class TfdService {
   }) async {
     await _setAuthHeader();
 
-    final prefs = await SharedPreferences.getInstance();
-    final estabelecimentoCnes = prefs.getString('tfd_estabelecimento_cnes');
+    final estabelecimentoCnes = await _getEstabelecimentoCnes();
 
     if (estabelecimentoCnes == null || estabelecimentoCnes.isEmpty) {
       throw Exception('Estabelecimento do TFD não encontrado');
     }
 
     final response = await dio.put(
-      'http://192.168.0.12:3000/modules/tfd/fila/$idFila',
+      '/modules/tfd/fila/$idFila',
       data: {
         'estabelecimentoCnes': estabelecimentoCnes,
         'cidadao': cidadao,
@@ -275,6 +280,105 @@ class TfdService {
       throw Exception(data);
     }
 
-    throw Exception('Resposta inválida do servidor');
+    throw Exception('Resposta invalida do servidor');
+  }
+
+  Future<List<TfdAgendaItemModel>> getAgenda({
+    String busca = '',
+    String? dataSaida,
+    int? situacao,
+  }) async {
+    await _setAuthHeader();
+
+    final estabelecimentoCnes = await _getEstabelecimentoCnes();
+
+    if (estabelecimentoCnes == null || estabelecimentoCnes.isEmpty) {
+      throw Exception('Estabelecimento do TFD não encontrado');
+    }
+
+    final response = await dio.get(
+      '/modules/tfd/agenda',
+      queryParameters: {
+        'estabelecimentoCnes': estabelecimentoCnes,
+        if (busca.trim().isNotEmpty) 'busca': busca.trim(),
+        if (dataSaida != null && dataSaida.isNotEmpty) 'data_saida': dataSaida,
+        if (situacao != null) 'situacao': situacao,
+      },
+    );
+
+    final list = response.data['data'] as List? ?? const [];
+
+    return list
+        .map(
+          (item) =>
+              TfdAgendaItemModel.fromJson(Map<String, dynamic>.from(item)),
+        )
+        .toList();
+  }
+
+  Future<Map<String, dynamic>> getAgendaDetalhe(int id) async {
+    await _setAuthHeader();
+
+    final response = await dio.get('/modules/tfd/agenda/$id');
+
+    return Map<String, dynamic>.from(response.data['data'] ?? {});
+  }
+
+  Future<TfdAgendaFormDataModel> getAgendaFormData({
+    String buscaFila = '',
+  }) async {
+    await _setAuthHeader();
+
+    final estabelecimentoCnes = await _getEstabelecimentoCnes();
+
+    if (estabelecimentoCnes == null || estabelecimentoCnes.isEmpty) {
+      throw Exception('Estabelecimento do TFD não encontrado');
+    }
+
+    final response = await dio.get(
+      '/modules/tfd/agenda/form-data',
+      queryParameters: {
+        'estabelecimentoCnes': estabelecimentoCnes,
+        if (buscaFila.trim().isNotEmpty) 'busca': buscaFila.trim(),
+      },
+    );
+
+    return TfdAgendaFormDataModel.fromJson(
+      Map<String, dynamic>.from(response.data['data'] ?? {}),
+    );
+  }
+
+  Future<void> createAgenda(Map<String, dynamic> payload) async {
+    await _setAuthHeader();
+
+    final response = await dio.post('/modules/tfd/agenda', data: payload);
+    final data = response.data;
+
+    if (data is Map<String, dynamic> && data['success'] == true) {
+      return;
+    }
+
+    throw Exception(
+      data is Map<String, dynamic>
+          ? data['message']?.toString() ?? 'Erro ao salvar agenda'
+          : 'Erro ao salvar agenda',
+    );
+  }
+
+  Future<void> updateAgenda(int id, Map<String, dynamic> payload) async {
+    await _setAuthHeader();
+
+    final response = await dio.put('/modules/tfd/agenda/$id', data: payload);
+    final data = response.data;
+
+    if (data is Map<String, dynamic> && data['success'] == true) {
+      return;
+    }
+
+    throw Exception(
+      data is Map<String, dynamic>
+          ? data['message']?.toString() ?? 'Erro ao atualizar agenda'
+          : 'Erro ao atualizar agenda',
+    );
   }
 }

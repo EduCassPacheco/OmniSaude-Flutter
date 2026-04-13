@@ -8,11 +8,7 @@ class TfdFilaCreatePage extends StatefulWidget {
   final String? doc;
   final int? idFila;
 
-  const TfdFilaCreatePage({
-    super.key,
-    this.doc,
-    this.idFila,
-  });
+  const TfdFilaCreatePage({super.key, this.doc, this.idFila});
 
   bool get isEdit => idFila != null;
 
@@ -68,7 +64,7 @@ class _TfdFilaCreatePageState extends State<TfdFilaCreatePage> {
   @override
   void initState() {
     super.initState();
-    service = TfdService(Dio());
+    service = TfdService();
     carregarTela();
   }
 
@@ -135,8 +131,9 @@ class _TfdFilaCreatePageState extends State<TfdFilaCreatePage> {
     logradouroController.text = cidadao['logradouro']?.toString() ?? '';
     cepController.text = cidadao['cep']?.toString() ?? '';
     bairroController.text = cidadao['bairro']?.toString() ?? '';
-    dataNascimentoController.text =
-        _formatarDataBrasil(cidadao['data_nascimento']);
+    dataNascimentoController.text = _formatarDataBrasil(
+      cidadao['data_nascimento'],
+    );
     observacaoController.text = cidadao['observacao']?.toString() ?? '';
 
     idCadSexo = _toInt(cidadao['id_cad_sexo']);
@@ -150,21 +147,29 @@ class _TfdFilaCreatePageState extends State<TfdFilaCreatePage> {
   void _preencherCamposEdicao() {
     _preencherCamposCidadao();
 
-    idCadEspecialidade =
-        _valueIfExists(especialidades, _toInt(detalheFila['id_cad_especialidade']));
-    idCadCidadeSolicitante =
-        _valueIfExists(cidades, _toInt(detalheFila['id_cad_cidade_solicitante']));
-    idCadPrioridadeLegal =
-        _valueIfExists(prioridadesLegais, _toInt(detalheFila['id_cad_prioridade_legal']));
-    idCadTipoSaida =
-        _valueIfExists(tiposSaida, _toInt(detalheFila['id_cad_tipo_saida']));
+    idCadEspecialidade = _valueIfExists(
+      especialidades,
+      _toInt(detalheFila['id_cad_especialidade']),
+    );
+    idCadCidadeSolicitante = _valueIfExists(
+      cidades,
+      _toInt(detalheFila['id_cad_cidade_solicitante']),
+    );
+    idCadPrioridadeLegal = _valueIfExists(
+      prioridadesLegais,
+      _toInt(detalheFila['id_cad_prioridade_legal']),
+    );
+    idCadTipoSaida = _valueIfExists(
+      tiposSaida,
+      _toInt(detalheFila['id_cad_tipo_saida']),
+    );
     status = _toInt(detalheFila['status']) ?? 1;
     autorizacao = _toInt(detalheFila['autorizacao']);
 
-    dataEntradaController.text =
-        _formatarDataBrasil(detalheFila['data_entrada']);
-    dataSaidaController.text =
-        _formatarDataBrasil(detalheFila['data_saida']);
+    dataEntradaController.text = _formatarDataBrasil(
+      detalheFila['data_entrada'],
+    );
+    dataSaidaController.text = _formatarDataBrasil(detalheFila['data_saida']);
   }
 
   int? _toInt(dynamic value) {
@@ -244,24 +249,19 @@ class _TfdFilaCreatePageState extends State<TfdFilaCreatePage> {
 
   List<DropdownMenuItem<int>> montarItens(List<TfdSimpleOptionModel> lista) {
     return lista
-        .where((item) => _toInt(item.value) != null && item.label.trim().isNotEmpty)
+        .where(
+          (item) => _toInt(item.value) != null && item.label.trim().isNotEmpty,
+        )
         .map(
           (item) => DropdownMenuItem<int>(
             value: _toInt(item.value)!,
-            child: Text(
-              item.label,
-              overflow: TextOverflow.ellipsis,
-            ),
+            child: Text(item.label, overflow: TextOverflow.ellipsis),
           ),
         )
         .toList();
   }
 
-  Widget _campo({
-    required Widget child,
-    int mobile = 1,
-    int desktop = 1,
-  }) {
+  Widget _campo({required Widget child, int mobile = 1, int desktop = 1}) {
     return LayoutBuilder(
       builder: (context, constraints) {
         return child;
@@ -273,7 +273,8 @@ class _TfdFilaCreatePageState extends State<TfdFilaCreatePage> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isDesktop = constraints.maxWidth >= 900;
-        final isTablet = constraints.maxWidth >= 600 && constraints.maxWidth < 900;
+        final isTablet =
+            constraints.maxWidth >= 600 && constraints.maxWidth < 900;
         final columns = isDesktop ? 2 : (isTablet ? 2 : 1);
         final spacing = 16.0;
         final itemWidth =
@@ -359,9 +360,11 @@ class _TfdFilaCreatePageState extends State<TfdFilaCreatePage> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(widget.isEdit
-              ? 'Registro atualizado com sucesso'
-              : 'Registro salvo com sucesso'),
+          content: Text(
+            widget.isEdit
+                ? 'Registro atualizado com sucesso'
+                : 'Registro salvo com sucesso',
+          ),
           backgroundColor: Colors.green,
         ),
       );
@@ -388,12 +391,9 @@ class _TfdFilaCreatePageState extends State<TfdFilaCreatePage> {
   }
 
   void mostrarErro(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(msg),
-        backgroundColor: Colors.red,
-      ),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(msg), backgroundColor: Colors.red));
   }
 
   Widget _sectionTitle(String title) {
@@ -403,28 +403,19 @@ class _TfdFilaCreatePageState extends State<TfdFilaCreatePage> {
         padding: const EdgeInsets.only(bottom: 16),
         child: Text(
           title,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
       ),
     );
   }
 
-  Widget _cardSection({
-    required String title,
-    required List<Widget> fields,
-  }) {
+  Widget _cardSection({required String title, required List<Widget> fields}) {
     return Card(
       elevation: 2,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          children: [
-            _sectionTitle(title),
-            _buildResponsiveFields(fields),
-          ],
+          children: [_sectionTitle(title), _buildResponsiveFields(fields)],
         ),
       ),
     );
@@ -439,7 +430,9 @@ class _TfdFilaCreatePageState extends State<TfdFilaCreatePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.isEdit ? 'Editar registro TFD' : 'Novo registro TFD'),
+        title: Text(
+          widget.isEdit ? 'Editar registro TFD' : 'Novo registro TFD',
+        ),
         centerTitle: true,
       ),
       body: loading
@@ -511,10 +504,15 @@ class _TfdFilaCreatePageState extends State<TfdFilaCreatePage> {
                             ),
                           ),
                           TextField(
-                            controller: logradouroController,
+                            controller: dataNascimentoController,
+                            readOnly: true,
+                            onTap: () =>
+                                _selecionarData(dataNascimentoController),
                             decoration: const InputDecoration(
-                              labelText: 'Logradouro',
+                              labelText: 'Data Nascimento',
+                              hintText: 'dd/MM/yyyy',
                               border: OutlineInputBorder(),
+                              suffixIcon: Icon(Icons.calendar_today),
                             ),
                           ),
                           TextField(
@@ -524,6 +522,7 @@ class _TfdFilaCreatePageState extends State<TfdFilaCreatePage> {
                               border: OutlineInputBorder(),
                             ),
                           ),
+
                           TextField(
                             controller: cepController,
                             decoration: const InputDecoration(
@@ -545,22 +544,11 @@ class _TfdFilaCreatePageState extends State<TfdFilaCreatePage> {
                               });
                             },
                           ),
+
                           TextField(
-                            controller: dataNascimentoController,
-                            readOnly: true,
-                            onTap: () => _selecionarData(dataNascimentoController),
+                            controller: logradouroController,
                             decoration: const InputDecoration(
-                              labelText: 'Data Nascimento',
-                              hintText: 'dd/MM/yyyy',
-                              border: OutlineInputBorder(),
-                              suffixIcon: Icon(Icons.calendar_today),
-                            ),
-                          ),
-                          TextField(
-                            controller: observacaoController,
-                            maxLines: 3,
-                            decoration: const InputDecoration(
-                              labelText: 'Observação',
+                              labelText: 'Logradouro',
                               border: OutlineInputBorder(),
                             ),
                           ),
@@ -572,7 +560,10 @@ class _TfdFilaCreatePageState extends State<TfdFilaCreatePage> {
                         fields: [
                           DropdownButtonFormField<int>(
                             isExpanded: true,
-                            value: _valueIfExists(especialidades, idCadEspecialidade),
+                            value: _valueIfExists(
+                              especialidades,
+                              idCadEspecialidade,
+                            ),
                             decoration: const InputDecoration(
                               labelText: 'Especialidade',
                               border: OutlineInputBorder(),
@@ -586,7 +577,10 @@ class _TfdFilaCreatePageState extends State<TfdFilaCreatePage> {
                           ),
                           DropdownButtonFormField<int>(
                             isExpanded: true,
-                            value: _valueIfExists(cidades, idCadCidadeSolicitante),
+                            value: _valueIfExists(
+                              cidades,
+                              idCadCidadeSolicitante,
+                            ),
                             decoration: const InputDecoration(
                               labelText: 'Cidade Solicitante',
                               border: OutlineInputBorder(),
@@ -659,9 +653,18 @@ class _TfdFilaCreatePageState extends State<TfdFilaCreatePage> {
                               border: OutlineInputBorder(),
                             ),
                             items: const [
-                              DropdownMenuItem(value: 1, child: Text('Na fila')),
-                              DropdownMenuItem(value: 2, child: Text('Em andamento')),
-                              DropdownMenuItem(value: 3, child: Text('Finalizado')),
+                              DropdownMenuItem(
+                                value: 1,
+                                child: Text('Na fila'),
+                              ),
+                              DropdownMenuItem(
+                                value: 2,
+                                child: Text('Em andamento'),
+                              ),
+                              DropdownMenuItem(
+                                value: 3,
+                                child: Text('Finalizado'),
+                              ),
                             ],
                             onChanged: (value) {
                               setState(() {

@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import '../models/tfd_option_model.dart';
 import '../services/tfd_service.dart';
@@ -36,7 +35,7 @@ class _TfdAccessPageState extends State<TfdAccessPage> {
   @override
   void initState() {
     super.initState();
-    service = TfdService(Dio());
+    service = TfdService();
     carregarContextoInicial();
   }
 

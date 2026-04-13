@@ -24,7 +24,7 @@ class _TfdFilaDetailPageState extends State<TfdFilaDetailPage> {
   @override
   void initState() {
     super.initState();
-    service = TfdService(Dio());
+    service = TfdService();
     carregarDetalhe();
   }
 

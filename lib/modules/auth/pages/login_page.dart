@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/app_theme.dart';
 import '../../../models/modulo_model.dart';
+import '../../../shared/services/api_service.dart';
 import '../../modulos/pages/modulos_page.dart';
 
 class LoginPage extends StatefulWidget {
@@ -43,11 +44,11 @@ class _LoginPageState extends State<LoginPage> {
     setState(() => loading = true);
 
     try {
-      final dio = Dio();
+      final dio = ApiService.instance.client;
 
       // NOVA rota do backend reorganizado
       final response = await dio.post(
-        'http://192.168.0.12:3000/auth/login',
+        '/auth/login',
         data: {
           'login': login,
           'password': senha,
