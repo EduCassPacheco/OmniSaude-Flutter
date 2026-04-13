@@ -1,7 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+
 import '../../models/tfd_fila_item_model.dart';
 import '../../services/tfd_service.dart';
+import 'tfd_fila_detail_page.dart';
+import 'tfd_fila_create_page.dart';
+import 'tfd_fila_doc_page.dart';
 
 class TfdFilaPage extends StatefulWidget {
   const TfdFilaPage({Key? key}) : super(key: key);
@@ -16,6 +20,8 @@ class _TfdFilaPageState extends State<TfdFilaPage> {
   bool loading = true;
   List<TfdFilaItemModel> itens = [];
 
+  final TextEditingController buscaController = TextEditingController();
+
   @override
   void initState() {
     super.initState();
@@ -23,11 +29,17 @@ class _TfdFilaPageState extends State<TfdFilaPage> {
     carregarFila();
   }
 
-  Future<void> carregarFila() async {
+  @override
+  void dispose() {
+    buscaController.dispose();
+    super.dispose();
+  }
+
+  Future<void> carregarFila({String busca = ''}) async {
     try {
       setState(() => loading = true);
 
-      final lista = await service.getFila();
+      final lista = await service.getFila(busca: busca);
 
       setState(() {
         itens = lista;
@@ -35,10 +47,10 @@ class _TfdFilaPageState extends State<TfdFilaPage> {
     } catch (e) {
       print('Erro ao carregar fila: $e');
 
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Erro ao carregar fila do TFD'),
-        ),
+        const SnackBar(content: Text('Erro ao carregar fila do TFD')),
       );
     } finally {
       if (mounted) {
@@ -73,83 +85,171 @@ class _TfdFilaPageState extends State<TfdFilaPage> {
     }
   }
 
+  void abrirDetalhe(TfdFilaItemModel item) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => TfdFilaDetailPage(id: item.id)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Fila TFD'),
-        centerTitle: true,
+      appBar: AppBar(title: const Text('Fila TFD'), centerTitle: true),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () async {
+          final created = await Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const TfdFilaDocPage()),
+          );
+
+          if (created == true && mounted) {
+            await carregarFila(busca: buscaController.text.trim());
+
+            setState(() {}); // 🔥 força rebuild
+          }
+        },
+        child: const Icon(Icons.add),
       ),
-      body: loading
-          ? const Center(child: CircularProgressIndicator())
-          : itens.isEmpty
-              ? const Center(
-                  child: Text('Nenhum paciente encontrado na fila'),
-                )
-              : RefreshIndicator(
-                  onRefresh: carregarFila,
-                  child: ListView.builder(
-                    padding: const EdgeInsets.all(12),
-                    itemCount: itens.length,
-                    itemBuilder: (context, index) {
-                      final item = itens[index];
+      body: Column(
+        children: [
+          // Área de busca
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              children: [
+                TextField(
+                  controller: buscaController,
+                  decoration: const InputDecoration(
+                    hintText: 'Buscar por nome ou CPF',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.search),
+                  ),
+                  onSubmitted: (value) {
+                    carregarFila(busca: value.trim());
+                  },
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      carregarFila(busca: buscaController.text.trim());
+                    },
+                    child: const Text('Buscar'),
+                  ),
+                ),
+              ],
+            ),
+          ),
 
-                      return Card(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                item.nome ?? 'Sem nome',
-                                style: const TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
+          // Lista
+          Expanded(
+            child: loading
+                ? const Center(child: CircularProgressIndicator())
+                : itens.isEmpty
+                ? const Center(
+                    child: Text('Nenhum paciente encontrado na fila'),
+                  )
+                : RefreshIndicator(
+                    onRefresh: () =>
+                        carregarFila(busca: buscaController.text.trim()),
+                    child: ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                      itemCount: itens.length,
+                      itemBuilder: (context, index) {
+                        final item = itens[index];
 
-                              Text('CPF: ${item.cpf ?? '-'}'),
-                              Text('CNS: ${item.cns ?? '-'}'),
-                              Text('Telefone: ${item.telefoneContato ?? '-'}'),
-                              Text('Data entrada: ${item.dataEntrada ?? '-'}'),
-                              Text('Data saída: ${item.dataSaida ?? '-'}'),
-
-                              const SizedBox(height: 10),
-
-                              Row(
+                        return InkWell(
+                          onTap: () => abrirDetalhe(item),
+                          borderRadius: BorderRadius.circular(12),
+                          child: Card(
+                            margin: const EdgeInsets.only(bottom: 12),
+                            child: Padding(
+                              padding: const EdgeInsets.all(14),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: getStatusCor(item.status),
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    child: Text(
-                                      getStatusTexto(item.status),
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                  Text(
+                                    item.nome ?? 'Sem nome',
+                                    style: const TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  const SizedBox(width: 10),
+                                  const SizedBox(height: 8),
+                                  Text('CPF: ${item.cpf ?? '-'}'),
+                                  Text('CNS: ${item.cns ?? '-'}'),
                                   Text(
-                                    'Autorização: ${item.autorizacao ?? '-'}',
+                                    'Telefone: ${item.telefoneContato ?? '-'}',
+                                  ),
+                                  Text(
+                                    'Data entrada: ${item.dataEntrada ?? '-'}',
+                                  ),
+                                  Text('Data saída: ${item.dataSaida ?? '-'}'),
+                                  const SizedBox(height: 10),
+                                  Wrap(
+                                    spacing: 10,
+                                    runSpacing: 8,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 6,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: getStatusCor(item.status),
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          getStatusTexto(item.status),
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                      Text(
+                                        'Autorização: ${item.autorizacao ?? '-'}',
+                                      ),
+                                      IconButton(
+                                        icon: const Icon(Icons.edit),
+                                        onPressed: () async {
+                                          final updated = await Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (_) => TfdFilaCreatePage(
+                                                idFila: item.id,
+                                              ),
+                                            ),
+                                          );
+
+                                          if (updated == true && mounted) {
+                                            await carregarFila(
+                                              busca: buscaController.text
+                                                  .trim(),
+                                            );
+                                            setState(() {});
+                                          }
+                                        },
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
-                            ],
+                            ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
-                ),
+          ),
+        ],
+      ),
     );
   }
 }
