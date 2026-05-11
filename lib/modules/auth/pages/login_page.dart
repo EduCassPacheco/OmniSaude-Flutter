@@ -6,14 +6,12 @@ import '../../../core/app_theme.dart';
 import '../../../models/modulo_model.dart';
 import '../../../shared/services/api_service.dart';
 import '../../modulos/pages/modulos_page.dart';
+import 'register_page.dart';
 
 class LoginPage extends StatefulWidget {
   final String base;
 
-  const LoginPage({
-    Key? key,
-    required this.base,
-  }) : super(key: key);
+  const LoginPage({Key? key, required this.base}) : super(key: key);
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -49,11 +47,7 @@ class _LoginPageState extends State<LoginPage> {
       // NOVA rota do backend reorganizado
       final response = await dio.post(
         '/auth/login',
-        data: {
-          'login': login,
-          'password': senha,
-          'base': widget.base,
-        },
+        data: {'login': login, 'password': senha, 'base': widget.base},
       );
 
       // Debug útil para ver exatamente o que veio do backend
@@ -106,15 +100,11 @@ class _LoginPageState extends State<LoginPage> {
         // Vai para a tela de módulos
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(
-            builder: (_) => ModulosPage(modulos: modulos),
-          ),
+          MaterialPageRoute(builder: (_) => ModulosPage(modulos: modulos)),
         );
       } else {
         // Se a API respondeu sucesso = false
-        mostrarErro(
-          data['message']?.toString() ?? 'Erro no login',
-        );
+        mostrarErro(data['message']?.toString() ?? 'Erro no login');
       }
     } on DioException catch (e) {
       // Erros da chamada HTTP
@@ -144,12 +134,9 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void mostrarErro(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(msg),
-        backgroundColor: Colors.red,
-      ),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(msg), backgroundColor: Colors.red));
   }
 
   @override
@@ -258,6 +245,22 @@ class _LoginPageState extends State<LoginPage> {
                               ),
                             )
                           : const Text('Entrar'),
+                    ),
+                    const SizedBox(height: 10),
+
+                    TextButton(
+                      onPressed: loading
+                          ? null
+                          : () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      RegisterPage(base: widget.base),
+                                ),
+                              );
+                            },
+                      child: const Text('Criar novo usuário'),
                     ),
                   ],
                 ),

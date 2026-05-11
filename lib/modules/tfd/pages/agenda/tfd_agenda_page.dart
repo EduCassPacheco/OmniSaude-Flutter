@@ -196,71 +196,76 @@ class _TfdAgendaPageState extends State<TfdAgendaPage> {
       body: SafeArea(
         child: Container(
           color: const Color(0xFFEAF2EF),
-          child: Column(
-            children: [
-              Expanded(
-                child: RefreshIndicator(
-                  onRefresh: carregarAgenda,
-                  child: ListView(
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      _HeroCard(
-                        onAtualizar: carregarAgenda,
-                        onNovaAgenda: _abrirNovaAgenda,
-                      ),
-                      const SizedBox(height: 16),
-                      _FiltrosCard(
-                        buscaController: buscaController,
-                        dataSaidaController: dataSaidaController,
-                        situacaoSelecionada: situacaoSelecionada,
-                        onSelecionarData: _selecionarData,
-                        onLimpar: _limparFiltros,
-                        onBuscar: carregarAgenda,
-                        onSituacaoChanged: (value) {
-                          setState(() => situacaoSelecionada = value);
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      _StatsSection(
-                        viagensEncontradas: itens.length,
-                        confirmadas: totalConfirmados,
-                        comAcompanhante: totalComAcompanhante,
-                      ),
-                      const SizedBox(height: 16),
-                      _ListaSection(
-                        loading: loading,
-                        itens: itens,
-                        itensPaginados: itensPaginados,
-                        paginaAtual: paginaAtual,
-                        totalPaginas: totalPaginas,
-                        itensPorPagina: itensPorPagina,
-                        onPaginaAnterior: paginaAtual > 1
-                            ? () => _irParaPagina(paginaAtual - 1)
-                            : null,
-                        onProximaPagina: paginaAtual < totalPaginas
-                            ? () => _irParaPagina(paginaAtual + 1)
-                            : null,
-                        onItensPorPaginaChanged: (value) {
-                          if (value == null) return;
-                          setState(() {
-                            itensPorPagina = value;
-                            paginaAtual = 1;
-                          });
-                        },
-                        onIrParaPagina: _irParaPagina,
-                        onNovaAgenda: _abrirNovaAgenda,
-                        onRefresh: carregarAgenda,
-                        situacaoColorBuilder: _situacaoColor,
-                        situacaoLabelBuilder: _situacaoLabel,
-                        onDetalhes: _abrirDetalhe,
-                        onEditar: _editarAgenda,
-                      ),
-                      const SizedBox(height: 80),
-                    ],
+          child: Scrollbar(
+            thumbVisibility: true,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _HeroCard(
+                    onAtualizar: carregarAgenda,
+                    onNovaAgenda: _abrirNovaAgenda,
                   ),
-                ),
+
+                  const SizedBox(height: 16),
+
+                  _FiltrosCard(
+                    buscaController: buscaController,
+                    dataSaidaController: dataSaidaController,
+                    situacaoSelecionada: situacaoSelecionada,
+                    onSelecionarData: _selecionarData,
+                    onLimpar: _limparFiltros,
+                    onBuscar: carregarAgenda,
+                    onSituacaoChanged: (value) {
+                      setState(() => situacaoSelecionada = value);
+                    },
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  _StatsSection(
+                    viagensEncontradas: itens.length,
+                    confirmadas: totalConfirmados,
+                    comAcompanhante: totalComAcompanhante,
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  _ListaSection(
+                    loading: loading,
+                    itens: itens,
+                    itensPaginados: itensPaginados,
+                    paginaAtual: paginaAtual,
+                    totalPaginas: totalPaginas,
+                    itensPorPagina: itensPorPagina,
+                    onPaginaAnterior: paginaAtual > 1
+                        ? () => _irParaPagina(paginaAtual - 1)
+                        : null,
+                    onProximaPagina: paginaAtual < totalPaginas
+                        ? () => _irParaPagina(paginaAtual + 1)
+                        : null,
+                    onItensPorPaginaChanged: (value) {
+                      if (value == null) return;
+                      setState(() {
+                        itensPorPagina = value;
+                        paginaAtual = 1;
+                      });
+                    },
+                    onIrParaPagina: _irParaPagina,
+                    onNovaAgenda: _abrirNovaAgenda,
+                    onRefresh: carregarAgenda,
+                    situacaoColorBuilder: _situacaoColor,
+                    situacaoLabelBuilder: _situacaoLabel,
+                    onDetalhes: _abrirDetalhe,
+                    onEditar: _editarAgenda,
+                  ),
+
+                  const SizedBox(height: 100),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -643,45 +648,48 @@ class _ListaSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _CardBase(
-      child: loading
-          ? const Padding(
-              padding: EdgeInsets.all(32),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          : itens.isEmpty
-          ? _EmptyAgenda(onNovaAgenda: onNovaAgenda)
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _BarraPaginacaoSuperior(
-                  paginaAtual: paginaAtual,
-                  totalPaginas: totalPaginas,
-                  totalItens: itens.length,
-                  itensPorPagina: itensPorPagina,
-                  onPaginaAnterior: onPaginaAnterior,
-                  onProximaPagina: onProximaPagina,
-                  onItensPorPaginaChanged: onItensPorPaginaChanged,
-                ),
-                const SizedBox(height: 16),
-                ...itensPaginados.map(
-                  (item) => Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: _AgendaCard(
-                      item: item,
-                      situacaoColor: situacaoColorBuilder(item),
-                      situacaoLabel: situacaoLabelBuilder(item),
-                      onDetalhes: () => onDetalhes(item),
-                      onEditar: () => onEditar(item),
+      child: SizedBox(
+        width: double.infinity,
+        child: loading
+            ? const Padding(
+                padding: EdgeInsets.all(32),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            : itens.isEmpty
+            ? _EmptyAgenda(onNovaAgenda: onNovaAgenda)
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _BarraPaginacaoSuperior(
+                    paginaAtual: paginaAtual,
+                    totalPaginas: totalPaginas,
+                    totalItens: itens.length,
+                    itensPorPagina: itensPorPagina,
+                    onPaginaAnterior: onPaginaAnterior,
+                    onProximaPagina: onProximaPagina,
+                    onItensPorPaginaChanged: onItensPorPaginaChanged,
+                  ),
+                  const SizedBox(height: 16),
+                  ...itensPaginados.map(
+                    (item) => Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: _AgendaCard(
+                        item: item,
+                        situacaoColor: situacaoColorBuilder(item),
+                        situacaoLabel: situacaoLabelBuilder(item),
+                        onDetalhes: () => onDetalhes(item),
+                        onEditar: () => onEditar(item),
+                      ),
                     ),
                   ),
-                ),
-                _PaginacaoInferior(
-                  paginaAtual: paginaAtual,
-                  totalPaginas: totalPaginas,
-                  onIrParaPagina: onIrParaPagina,
-                ),
-              ],
-            ),
+                  _PaginacaoInferior(
+                    paginaAtual: paginaAtual,
+                    totalPaginas: totalPaginas,
+                    onIrParaPagina: onIrParaPagina,
+                  ),
+                ],
+              ),
+      ),
     );
   }
 }

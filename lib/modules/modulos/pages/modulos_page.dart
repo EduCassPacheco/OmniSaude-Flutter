@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tfd_futter/modules/estoque/pages/estoque_acess_page.dart';
+import 'package:tfd_futter/modules/estoque/pages/estoque_menu_page.dart';
 
 import '../../../models/modulo_model.dart';
 import '../../municipio/pages/selecionar_municipio_page.dart';
@@ -61,6 +63,13 @@ class _ModulosPageState extends State<ModulosPage> {
       Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => const CadastrosMenuPage()),
+      );
+      return;
+    }
+    if (modulo.slug == 'estoque') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const EstoqueAccessPage()),
       );
       return;
     }
