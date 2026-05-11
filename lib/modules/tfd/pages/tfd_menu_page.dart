@@ -3,6 +3,7 @@ import '../models/tfd_menu_item_model.dart';
 import '../services/tfd_service.dart';
 import 'agenda/tfd_agenda_page.dart';
 import 'fila/tfd_fila_page.dart';
+import 'cadastros/cadastros_menu_page.dart';
 
 class TfdMenuPage extends StatefulWidget {
   const TfdMenuPage({Key? key}) : super(key: key);
@@ -77,6 +78,16 @@ class _TfdMenuPageState extends State<TfdMenuPage> {
         context,
         MaterialPageRoute(
           builder: (_) => const TfdAgendaPage(),
+        ),
+      );
+      return;
+    }
+
+       if (item.slug == 'cadastros') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const CadastrosMenuPage(),
         ),
       );
       return;

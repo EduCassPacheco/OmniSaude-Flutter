@@ -4,14 +4,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../models/modulo_model.dart';
 import '../../municipio/pages/selecionar_municipio_page.dart';
 import '../../tfd/pages/tfd_acess_page.dart';
+import '../../cadastros/pages/cadastros_menu_page.dart';
 
 class ModulosPage extends StatefulWidget {
   final List<ModuloModel> modulos;
 
-  const ModulosPage({
-    Key? key,
-    required this.modulos,
-  }) : super(key: key);
+  const ModulosPage({Key? key, required this.modulos}) : super(key: key);
 
   @override
   State<ModulosPage> createState() => _ModulosPageState();
@@ -29,9 +27,7 @@ class _ModulosPageState extends State<ModulosPage> {
 
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(
-        builder: (_) => const SelecionarMunicipioPage(),
-      ),
+      MaterialPageRoute(builder: (_) => const SelecionarMunicipioPage()),
       (_) => false,
     );
   }
@@ -57,17 +53,20 @@ class _ModulosPageState extends State<ModulosPage> {
     if (modulo.slug == 'tfd') {
       Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (_) => const TfdAccessPage(),
-        ),
+        MaterialPageRoute(builder: (_) => const TfdAccessPage()),
+      );
+      return;
+    }
+    if (modulo.slug == 'cadastros') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const CadastrosMenuPage()),
       );
       return;
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Módulo ${modulo.nome} ainda não implementado'),
-      ),
+      SnackBar(content: Text('Módulo ${modulo.nome} ainda não implementado')),
     );
   }
 
@@ -94,25 +93,22 @@ class _ModulosPageState extends State<ModulosPage> {
         title: const Text('Módulos'),
         centerTitle: true,
         actions: [
-          IconButton(
-            onPressed: logout,
-            icon: const Icon(Icons.logout),
-          ),
+          IconButton(onPressed: logout, icon: const Icon(Icons.logout)),
         ],
       ),
       body: Container(
         width: double.infinity,
         color: const Color(0xFFF4F8F6),
         child: modulos.isEmpty
-            ? const Center(
-                child: Text('Nenhum módulo disponível'),
-              )
+            ? const Center(child: Text('Nenhum módulo disponível'))
             : LayoutBuilder(
                 builder: (context, constraints) {
-                  final crossAxisCount =
-                      _getCrossAxisCount(constraints.maxWidth);
-                  final childAspectRatio =
-                      _getChildAspectRatio(constraints.maxWidth);
+                  final crossAxisCount = _getCrossAxisCount(
+                    constraints.maxWidth,
+                  );
+                  final childAspectRatio = _getChildAspectRatio(
+                    constraints.maxWidth,
+                  );
 
                   return Align(
                     alignment: Alignment.topCenter,
@@ -164,8 +160,6 @@ class _ModulosPageState extends State<ModulosPage> {
 
                             const SizedBox(height: 24),
 
-                            
-
                             const SizedBox(height: 20),
 
                             Expanded(
@@ -173,11 +167,11 @@ class _ModulosPageState extends State<ModulosPage> {
                                 itemCount: modulos.length,
                                 gridDelegate:
                                     SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: crossAxisCount,
-                                  crossAxisSpacing: 16,
-                                  mainAxisSpacing: 16,
-                                  childAspectRatio: childAspectRatio,
-                                ),
+                                      crossAxisCount: crossAxisCount,
+                                      crossAxisSpacing: 16,
+                                      mainAxisSpacing: 16,
+                                      childAspectRatio: childAspectRatio,
+                                    ),
                                 itemBuilder: (context, index) {
                                   final modulo = modulos[index];
 
@@ -249,8 +243,7 @@ class _ModuloCardState extends State<_ModuloCard> {
             borderRadius: BorderRadius.circular(22),
             onTap: widget.onTap,
             child: Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -282,10 +275,7 @@ class _ModuloCardState extends State<_ModuloCard> {
                   const SizedBox(height: 6),
                   const Text(
                     'Abrir módulo',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Color(0xFF6C7C7A),
-                    ),
+                    style: TextStyle(fontSize: 13, color: Color(0xFF6C7C7A)),
                   ),
                 ],
               ),
